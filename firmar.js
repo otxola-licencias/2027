@@ -90,7 +90,7 @@ async function revisar() {
   for (const c of CASILLAS) if (c.hace_falta && !valores[c.id]) { $('e-' + c.id).textContent = 'Hay que marcarla'; mal.push(c.id); }
   for (const q of menor() ? ['suya', 'rep'] : ['suya']) if (largo(trazos[q]) < .15) { $('e-firma-' + q).textContent = 'Falta la firma'; mal.push('firma-' + q); }
   if (mal.length) { $('falta').textContent = mal.length === 1 ? 'Falta una cosa: está marcada en rojo.' : `Faltan ${mal.length} cosas: están marcadas en rojo.`; const e = $(mal[0]); e.scrollIntoView({block: 'center'}); e.focus({preventScroll: true}); return; }
-  cuando = new Date(); $('ver').disabled = true; try { await enPantalla(); archivo = new File([await pdf()], `Licencia 2027 - ${valores.nombre.replace(/[\\/:*?"<>|]/g, ' ')}.pdf`, {type: 'application/pdf'}); $('aviso').textContent = ''; if (PRUEBA) $('explica').hidden = true; $('listo').hidden = false; $('f').hidden = true; $('listo').scrollIntoView(); $('t-listo').focus({preventScroll: true}); } catch (x) { $('falta').textContent = 'No he podido preparar el impreso. Vuelve a probar.'; console.error(x); } finally { $('ver').disabled = false; }
+  cuando = new Date(); $('ver').disabled = true; try { await enPantalla(); archivo = new File([await pdf()], `Licencia 2027 - ${valores.nombre.replace(/[\\/:*?"<>|]/g, ' ')}.pdf`, {type: 'application/pdf'}); $('aviso').textContent = ''; $('de-quien').textContent = valores.nombre; if (PRUEBA) $('explica').hidden = true; $('listo').hidden = false; $('f').hidden = true; $('listo').scrollIntoView(); $('t-listo').focus({preventScroll: true}); } catch (x) { $('falta').textContent = 'No he podido preparar el impreso. Vuelve a probar.'; console.error(x); } finally { $('ver').disabled = false; }
 }
 $('cambiar').onclick = () => { $('f').hidden = false; $('listo').hidden = true; $('f').scrollIntoView(); };
 const pasar = d => $('hojas').scrollBy({left: d * $('hojas').clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); $('ant').onclick = () => pasar(-1); $('sig').onclick = () => pasar(1);
@@ -102,11 +102,14 @@ $('guardar').onclick = async () => {
   $('aviso').textContent = ''; try { $('aviso').textContent = await guardar() ? 'Guardado. Suele estar en Descargas.' : 'Aquí no se puede guardar. Abre esta página en el navegador del móvil.'; }
   catch (x) { $('aviso').textContent = x?.code === 'declined' ? 'No se ha guardado.' : 'Aquí no se puede guardar. Abre esta página en el navegador del móvil.'; }
 };
+$('copiar').onclick = async () => {
+  const t = $('correo').textContent; try { await navigator.clipboard.writeText(t); $('aviso').textContent = 'Copiada. Pégala en «Para» cuando se abra el correo.'; } catch { getSelection().selectAllChildren($('correo')); $('aviso').textContent = 'No he podido copiarla. Mantén pulsada la dirección para copiarla tú.'; }
+};
 $('enviar').onclick = async () => {
   $('aviso').textContent = ''; if (PRUEBA) return PRUEBA.enviar(archivo);
-  if (navigator.canShare?.({files: [archivo]})) { // solo el archivo, sin texto al lado
-    try { await navigator.share({files: [archivo]}); $('aviso').textContent = 'Si ya lo has mandado, ya has acabado.'; return; } catch (x) { if (x.name === 'AbortError') { $('aviso').textContent = 'No se ha enviado. Pulsa «Enviar» otra vez cuando quieras.'; return; } }
+  if (navigator.canShare?.({files: [archivo]})) { // solo el archivo, sin texto al lado. En Android el título es el asunto del correo; en el iPhone sale como otro mensaje, así que no va
+    try { await navigator.share({files: [archivo], .../Android/.test(navigator.userAgent) && {title: `Licencia 2027 ${valores.nombre}`}}); $('aviso').textContent = 'Si ya lo has mandado, ya has acabado.'; return; } catch (x) { if (x.name === 'AbortError') { $('aviso').textContent = 'No se ha enviado. Pulsa «Enviar» otra vez cuando quieras.'; return; } }
   }
-  await guardar(); $('aviso').textContent = 'Este aparato no deja enviar desde aquí, así que te he guardado el PDF. Suele estar en Descargas: adjúntalo tú en WhatsApp o en un correo.';
+  await guardar(); $('aviso').textContent = 'Este aparato no deja enviar desde aquí, así que te he guardado el PDF. Suele estar en Descargas: adjúntalo tú en el correo.';
 };
 }

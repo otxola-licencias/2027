@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-qIULUsEjDa08lkC9ECA7J5Pfu2gPIyu2KDYHQ+01zR0='; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-euIctNUKNgid4eArG9KJbXwUfxs0jC1eG77jN3JoRlc='; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Firmar la licencia 2027</title>
@@ -54,6 +54,7 @@ figcaption{font-size:15px;color:var(--suave);text-align:center;padding-top:6px}
 .pasar{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}
 #aviso{color:var(--tinta);font-weight:600}.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 p.nota,section>.dentro>p.nota{font-size:15px;color:var(--suave);margin:12px 0 0}#aviso{font-size:16px}
+#a-donde{border:1px solid var(--raya);border-radius:8px;background:var(--caja);padding:14px 16px;margin-bottom:14px}#a-donde p{margin:0;overflow-wrap:anywhere}#a-donde button{margin-block:12px}#correo{user-select:all}
 [hidden]{display:none!important}
 @media(min-width:620px){h1{font-size:44px}.firma canvas{height:230px}}
 </style>
@@ -78,6 +79,7 @@ p.nota,section>.dentro>p.nota{font-size:15px;color:var(--suave);margin:12px 0 0}
 <section id="listo" hidden><div class="dentro"><h2 tabindex="-1" id="t-listo">Así queda tu impreso</h2><p>Mira que esté bien antes de mandarlo. Es para quien lleva la tesorería de GE Otxola, que lo guarda en el archivo privado del club mientras la licencia esté en vigor.</p>
  <div class="hojas" id="hojas" tabindex="0" aria-label="Las hojas del impreso"></div>
  <div class="pasar"><button type="button" class="menor" id="ant">Hoja anterior</button><button type="button" class="menor" id="sig">Hoja siguiente</button></div>
+ <div id="a-donde"><p>Mándalo a <b id="correo">licenciasotxola@gmail.com</b> y pon en el mismo correo el recibo de la transferencia. De asunto, «Licencia 2027 <span id="de-quien"></span>».</p><button type="button" class="menor" id="copiar">Copiar la dirección</button><p>Si te es más fácil, mándaselo por WhatsApp a quien te pasó el enlace.</p></div>
  <button type="button" class="pri" id="enviar">Enviar</button>
  <p class="nota" id="aviso" role="status"></p>
  <div class="dos"><button type="button" id="guardar">Guardar el PDF</button><button type="button" id="cambiar">Cambiar algo</button></div></div></section>
