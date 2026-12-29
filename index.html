@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-euIctNUKNgid4eArG9KJbXwUfxs0jC1eG77jN3JoRlc='; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-4yaiipu/+rpCqxusGGtvhQZncm4XqczTdPReo/t+Ch4='; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Firmar la licencia 2027</title>
@@ -19,7 +19,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
 .dentro{max-width:640px;margin:auto;padding-inline:16px}
-header{background:var(--sima);color:#fff;padding-block:26px 30px}
+.marca{background:#fff;padding-block:14px 10px}.marca img{display:block;width:min(100%,300px);height:auto}
+header>.dentro{padding-block:24px 30px}header{background:var(--sima);color:#fff}
 header p{margin:0;color:var(--en-sima2)}
 h1{font:600 36px/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:4px 0 12px;text-wrap:balance}
 h2{font:600 25px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 4px}
@@ -60,23 +61,25 @@ p.nota,section>.dentro>p.nota{font-size:15px;color:var(--suave);margin:12px 0 0}
 </style>
 </head>
 <body>
-<header><div class="dentro">
- <p>GE Otxola · Impreso de la Federación</p>
+<header><div class="marca"><div class="dentro"><img src="logo.jpg" width="960" height="456" alt="Logo de GE Otxola"></div></div><div class="dentro">
+ <p>GE Otxola · Impreso oficial de la Federación Navarra de Espeleología</p>
  <h1>Firma tu licencia de 2027</h1>
  <p>Rellena tus datos, acepta las condiciones y firma con el dedo. No hay que imprimir nada.</p>
 </div></header>
 <main>
 <form id="f" novalidate>
-<section><div class="dentro"><h2>Tus datos</h2><p id="d-datos">Escríbelos como en tu DNI.</p><div class="rejilla" id="datos"></div></div></section>
+<section><div class="dentro"><h2>Tus datos</h2><p id="d-datos">Escríbelos como en tu DNI.</p><div class="rejilla" id="datos"></div><p class="nota">El club usará tu teléfono y tu correo para gestionar tu licencia y tus cuotas y avisarte de ellas.</p></div></section>
 <section id="s-rep" hidden><div class="dentro"><h2>Quien representa al menor</h2><p>Con menos de 18 años firma también el padre, la madre o quien tenga la tutela.</p><div class="rejilla" id="datos-rep"></div></div></section>
 <section><div class="dentro"><h2>Condiciones</h2><p>Son las del impreso de la Federación. Dos hacen falta para la licencia, y las otras tres son voluntarias.</p>
  <div id="compromisos-texto"></div>
- <details id="leer"><summary>Leer la información de protección de datos</summary><div class="texto" id="anexo" tabindex="0"></div></details><div class="dos"><button type="button" id="todo">Aceptar todo</button><button type="button" id="necesario">Aceptar solo lo necesario</button></div><p class="nota">Marcan las casillas de abajo. Puedes cambiarlas una a una.</p><div id="casillas"></div></div></section>
+ <details id="leer"><summary>Leer la información de protección de datos</summary><div class="texto" id="anexo" tabindex="0"><h3>Tu club, GE Otxola</h3><div id="club"><p>GE Otxola (NIF G31355605) recibe este impreso para tramitar tu licencia con la Federación. Lo guarda en su archivo privado mientras la licencia esté en vigor, y después lo borra.</p>
+ <p>Usa tu teléfono y tu correo para gestionar tu licencia y tus cuotas, avisarte de ellas y, si eres de la asociación, convocarte a la asamblea. Le hacen falta para eso, y no los usa para publicidad. Los borra cuando dejas el club.</p>
+ <p>Para ver, corregir o borrar tus datos, escribe a licenciasotxola@gmail.com. Si crees que no se tratan bien, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).</p></div><h3>La Federación Navarra de Espeleología</h3><p>Lo que sigue es el texto de su impreso.</p></div></details><div class="dos"><button type="button" id="todo">Aceptar todo</button><button type="button" id="necesario">Aceptar solo lo necesario</button></div><p class="nota">Marcan las casillas de abajo. Puedes cambiarlas una a una.</p><div id="casillas"></div></div></section>
 <section><div class="dentro"><h2>Tu firma</h2><p>Se pone en los sitios del impreso que la piden.</p><div id="firmas"></div>
  <button type="button" class="pri" id="ver">Ver el impreso</button><span class="error" id="falta" role="alert"></span>
  <p class="nota">Nada de lo que escribes sale de tu móvil hasta que mandas el PDF. Puedes comprobarlo: ponlo en modo avión y rellénalo, que funciona igual.</p></div></section>
 </form>
-<section id="listo" hidden><div class="dentro"><h2 tabindex="-1" id="t-listo">Así queda tu impreso</h2><p>Mira que esté bien antes de mandarlo. Es para quien lleva la tesorería de GE Otxola, que lo guarda en el archivo privado del club mientras la licencia esté en vigor.</p>
+<section id="listo" hidden><div class="dentro"><h2 tabindex="-1" id="t-listo">Así queda tu impreso</h2><p>Mira que esté bien antes de mandarlo. Es para quien lleva la tesorería de GE Otxola, que lo guarda en el archivo privado del club mientras la licencia esté en vigor. La última hoja es del club y dice para qué usa tus datos.</p>
  <div class="hojas" id="hojas" tabindex="0" aria-label="Las hojas del impreso"></div>
  <div class="pasar"><button type="button" class="menor" id="ant">Hoja anterior</button><button type="button" class="menor" id="sig">Hoja siguiente</button></div>
  <div id="a-donde"><p>Mándalo a <b id="correo">licenciasotxola@gmail.com</b> y pon en el mismo correo el recibo de la transferencia. De asunto, «Licencia 2027 <span id="de-quien"></span>».</p><button type="button" class="menor" id="copiar">Copiar la dirección</button><p>Si te es más fácil, mándaselo por WhatsApp a quien te pasó el enlace.</p></div>
@@ -86,6 +89,7 @@ p.nota,section>.dentro>p.nota{font-size:15px;color:var(--suave);margin:12px 0 0}
 </main>
 <script src="pdf-lib.min.js"></script>
 <script src="blanco.js"></script>
+<script src="logo.js"></script>
 <script src="impreso.js"></script>
 <script src="firmar.js"></script>
 </body>

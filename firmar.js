@@ -56,19 +56,33 @@ let cuando = null, archivo = null; // archivo: el PDF ya hecho
 const FOTOS = HOJAS.map(h => Object.assign(new Image(), {src: h.foto})); // desde el principio, para no pedir nada después
 const cosas = () => colocar({...valores, menor: menor(), cuando}); // [{hoja, x, y, texto, cuerpo, max} o {hoja, x, y, cruz} o {hoja, x, y, ancho, alto, firma: 'suya' o 'rep'}]
 const LETRA = 'Helvetica, Arial, sans-serif', AZUL = '#10246b';
+// La hoja del club, al final y aparte del impreso: el mismo texto que enseña la página, para que quede por escrito con cada uno. mide(texto, cuerpo, negrita) da el ancho
+const A4 = {ancho: 595.32, alto: 841.92}, ANCHO_LOGO = 200, logo = document.querySelector('header img');
+function hojaClub(mide) {
+  const l = [], x = 64, max = A4.ancho - 2 * x; let y = 64 + LOGO.alto * ANCHO_LOGO / LOGO.ancho + 40;
+  const pon = (texto, cuerpo, tras, negrita = false) => { let fila = ''; const saca = () => { l.push({texto: fila, x, y, cuerpo, negrita, max}); y += cuerpo * 1.45; }; for (const p of texto.replace(/\s+/g, ' ').trim().split(' ')) { const mas = fila ? fila + ' ' + p : p; if (fila && mide(mas, cuerpo, negrita) > max) { saca(); fila = p; } else fila = mas; } saca(); y += tras; };
+  pon('GE Otxola: para qué usa el club tus datos', 17, 8, true); pon('Esta hoja es del club y no forma parte del impreso de la Federación. Es la información que da la página donde se ha rellenado.', 10.5, 16);
+  for (const p of $('club').children) pon(p.textContent, 11.5, 9);
+  y += 14; pon('Persona informada: ' + valores.nombre, 11.5, 2); if (menor()) pon('Representante: ' + valores.rep_nombre, 11.5, 2); pon(`Fecha: ${cuando.getDate()} de ${MESES[cuando.getMonth()]} de ${cuando.getFullYear()}`, 11.5, 0); return l;
+}
 async function enPantalla() {
   $('hojas').replaceChildren(...await Promise.all(HOJAS.map(async (h, i) => {
     const im = FOTOS[i]; await im.decode().catch(() => { im.src = h.foto; return im.decode(); }); /* si no llegó, otra vez */ const l = hacer('canvas', {width: im.naturalWidth, height: im.naturalHeight}), x = l.getContext('2d'), k = im.naturalWidth / h.ancho; x.drawImage(im, 0, 0); x.scale(k, k); x.fillStyle = AZUL;
     for (const c of cosas()) if (c.hoja === i) { if (c.firma) { const e = encajar(trazos[c.firma], c); trazar(x, e.l, e.x, e.y, e.k, 1.1); } else if (c.cruz) { x.strokeStyle = AZUL; x.lineWidth = 1.4; const d = c.cruz / 2; x.beginPath(); x.moveTo(c.x - d, c.y - d); x.lineTo(c.x + d, c.y + d); x.moveTo(c.x + d, c.y - d); x.lineTo(c.x - d, c.y + d); x.stroke(); } else { x.font = `${c.cuerpo}px ${LETRA}`; const w = x.measureText(c.texto).width; if (c.max && w > c.max) x.font = `${c.cuerpo * c.max / w}px ${LETRA}`; x.fillText(c.texto, c.x, c.y); } }
     l.setAttribute('role', 'img'); l.setAttribute('aria-label', `Hoja ${i + 1} del impreso, rellena`); return hacer('figure', {}, l, hacer('figcaption', {textContent: `Hoja ${i + 1} de ${HOJAS.length}`}));
   })));
+  const k = FOTOS[0].naturalWidth / A4.ancho, l = hacer('canvas', {width: FOTOS[0].naturalWidth, height: Math.round(A4.alto * k)}), x = l.getContext('2d'), tipo = (cuerpo, negrita) => { x.font = `${negrita ? 'bold ' : ''}${cuerpo}px ${LETRA}`; };
+  x.fillStyle = '#fff'; x.fillRect(0, 0, l.width, l.height); x.scale(k, k); if (logo.naturalWidth) x.drawImage(logo, 64, 64, ANCHO_LOGO, ANCHO_LOGO * LOGO.alto / LOGO.ancho); x.fillStyle = '#14211f'; for (const c of hojaClub((t, cuerpo, negrita) => { tipo(cuerpo, negrita); return x.measureText(t).width; })) { tipo(c.cuerpo, c.negrita); x.fillText(c.texto, c.x, c.y, c.max); }
+  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'Hoja del club: para qué usa GE Otxola tus datos, con tu nombre y la fecha'); $('hojas').append(hacer('figure', {}, l, hacer('figcaption', {textContent: 'Hoja del club, aparte del impreso'})));
 }
 async function pdf() {
-  const {PDFDocument, StandardFonts, rgb, LineCapStyle} = PDFLib, doc = await IMPRESO.abrir(PDFDocument), letra = await doc.embedFont(StandardFonts.Helvetica), azul = rgb(16 / 255, 36 / 255, 107 / 255), hojas = doc.getPages();
+  const {PDFDocument, StandardFonts, rgb, LineCapStyle} = PDFLib, doc = await IMPRESO.abrir(PDFDocument), letra = await doc.embedFont(StandardFonts.Helvetica), azul = rgb(16 / 255, 36 / 255, 107 / 255), hojas = doc.getPages(), escribible = t => [...t].filter(x => { try { letra.encodeText(x); return true; } catch { return false; } }).join('');
   for (const c of cosas()) { const p = hojas[c.hoja], H = p.getHeight(), raya = (x1, y1, x2, y2, g) => p.drawLine({start: {x: x1, y: H - y1}, end: {x: x2, y: H - y2}, thickness: g, color: azul, lineCap: LineCapStyle.Round});
     if (c.firma) { const e = encajar(trazos[c.firma], c); for (const [ini, ...resto] of curvas(e.l, e.x, e.y, e.k)) p.drawSvgPath(`M ${ini.join(' ')} ` + resto.map(([q, f]) => `Q ${q.join(' ')} ${f.join(' ')}`).join(' '), {x: 0, y: H, borderColor: azul, borderWidth: 1.1, borderLineCap: LineCapStyle.Round}); }
     else if (c.cruz) { const d = c.cruz / 2; raya(c.x - d, c.y - d, c.x + d, c.y + d, 1.4); raya(c.x + d, c.y - d, c.x - d, c.y + d, 1.4); }
-    else { const t = [...c.texto].filter(x => { try { letra.encodeText(x); return true; } catch { return false; } }).join(''), w = letra.widthOfTextAtSize(t, c.cuerpo); p.drawText(t, {x: c.x, y: H - c.y, size: c.max && w > c.max ? c.cuerpo * c.max / w : c.cuerpo, font: letra, color: azul}); } }
+    else { const t = escribible(c.texto), w = letra.widthOfTextAtSize(t, c.cuerpo); p.drawText(t, {x: c.x, y: H - c.y, size: c.max && w > c.max ? c.cuerpo * c.max / w : c.cuerpo, font: letra, color: azul}); } }
+  const gorda = await doc.embedFont(StandardFonts.HelveticaBold), del = n => n ? gorda : letra, p = doc.addPage([A4.ancho, A4.alto]), alto = ANCHO_LOGO * LOGO.alto / LOGO.ancho; p.drawImage(await doc.embedJpg(LOGO.jpg), {x: 64, y: A4.alto - 64 - alto, width: ANCHO_LOGO, height: alto});
+  for (const c of hojaClub((t, cuerpo, negrita) => del(negrita).widthOfTextAtSize(escribible(t), cuerpo))) { const t = escribible(c.texto), w = del(c.negrita).widthOfTextAtSize(t, c.cuerpo); p.drawText(t, {x: c.x, y: A4.alto - c.y, size: w > c.max ? c.cuerpo * c.max / w : c.cuerpo, font: del(c.negrita), color: rgb(.08, .13, .12)}); }
   doc.setTitle('Licencia 2027 · ' + valores.nombre); return doc.save();
 }
 window.hacerPdf = pdf; // para probarla
