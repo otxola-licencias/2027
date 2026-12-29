@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-4yaiipu/+rpCqxusGGtvhQZncm4XqczTdPReo/t+Ch4='; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'sha256-Dqb4G6XhYk+deAJBGC/t8NMy3/fQOez0Nr0kCZRglmU='; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Firmar la licencia 2027</title>
@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
 .dentro{max-width:640px;margin:auto;padding-inline:16px}
-.marca{background:#fff;padding-block:14px 10px}.marca img{display:block;width:min(100%,300px);height:auto}
+.marca{background:#fff;color:var(--sima);padding-block:10px 8px}.marca>.dentro{display:flex;align-items:center;justify-content:space-between;gap:16px}.marca b{font-weight:600}.marca img{display:block;width:150px;height:auto}
 header>.dentro{padding-block:24px 30px}header{background:var(--sima);color:#fff}
 header p{margin:0;color:var(--en-sima2)}
 h1{font:600 36px/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:4px 0 12px;text-wrap:balance}
@@ -40,6 +40,7 @@ input,select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;
 details{border-block:1px solid var(--raya);margin-bottom:6px}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--tinta);border-width:0 2px 2px 0;rotate:45deg}details[open] summary::after{rotate:225deg}
 .texto{max-height:300px;overflow:auto;font-size:15px;color:var(--suave);padding-right:8px;margin-bottom:14px}.texto p{margin:0 0 10px}.texto h4{font-size:15px;color:var(--tinta);margin:10px 0 4px}#compromisos-texto p{margin:0 0 12px;font-size:16px}.texto h3{font-size:16px;color:var(--tinta);margin:14px 0 4px}
+#club{border:1px solid var(--raya);border-radius:8px;background:var(--caja);padding:14px 16px;font-size:15px;margin-bottom:16px}#club h3{font-size:16px;margin:0 0 8px}#club p{margin:0 0 9px}#club p:last-child{margin:0}#club div+div{border-top:1px solid var(--raya);margin-top:14px;padding-top:14px}section>.dentro>#vale{color:var(--tinta);font-weight:600;margin-bottom:14px}
 .firma{position:relative;margin-bottom:18px}
 .firma canvas{display:block;width:100%;height:190px;background:#fff;border:1px solid var(--borde);border-radius:8px;touch-action:none;cursor:crosshair}
 .firma .guia{position:absolute;inset:auto 24px 44px;border-top:1px solid #b9c4c0;pointer-events:none}
@@ -61,25 +62,34 @@ p.nota,section>.dentro>p.nota{font-size:15px;color:var(--suave);margin:12px 0 0}
 </style>
 </head>
 <body>
-<header><div class="marca"><div class="dentro"><img src="logo.jpg" width="960" height="456" alt="Logo de GE Otxola"></div></div><div class="dentro">
- <p>GE Otxola · Impreso oficial de la Federación Navarra de Espeleología</p>
+<header><div class="marca"><div class="dentro"><b>GE OTXOLA ET</b><img src="logo.jpg" width="960" height="456" alt="Logo de GE Otxola"></div></div><div class="dentro">
+ <p>Impreso oficial de la Federación Navarra de Espeleología</p>
  <h1>Firma tu licencia de 2027</h1>
  <p>Rellena tus datos, acepta las condiciones y firma con el dedo. No hay que imprimir nada.</p>
 </div></header>
 <main>
 <form id="f" novalidate>
-<section><div class="dentro"><h2>Tus datos</h2><p id="d-datos">Escríbelos como en tu DNI.</p><div class="rejilla" id="datos"></div><p class="nota">El club usará tu teléfono y tu correo para gestionar tu licencia y tus cuotas y avisarte de ellas.</p></div></section>
+<section><div class="dentro"><h2>Tus datos</h2><p id="d-datos">Escríbelos como en tu DNI.</p><div class="rejilla" id="datos"></div><p class="nota">El club usará tu teléfono y tu correo para avisarte de licencias, cuotas y asambleas.</p></div></section>
 <section id="s-rep" hidden><div class="dentro"><h2>Quien representa al menor</h2><p>Con menos de 18 años firma también el padre, la madre o quien tenga la tutela.</p><div class="rejilla" id="datos-rep"></div></div></section>
 <section><div class="dentro"><h2>Condiciones</h2><p>Son las del impreso de la Federación. Dos hacen falta para la licencia, y las otras tres son voluntarias.</p>
  <div id="compromisos-texto"></div>
- <details id="leer"><summary>Leer la información de protección de datos</summary><div class="texto" id="anexo" tabindex="0"><h3>Tu club, GE Otxola</h3><div id="club"><p>GE Otxola (NIF G31355605) recibe este impreso para tramitar tu licencia con la Federación. Lo guarda en su archivo privado mientras la licencia esté en vigor, y después lo borra.</p>
- <p>Usa tu teléfono y tu correo para gestionar tu licencia y tus cuotas, avisarte de ellas y, si eres de la asociación, convocarte a la asamblea. Le hacen falta para eso, y no los usa para publicidad. Los borra cuando dejas el club.</p>
- <p>Para ver, corregir o borrar tus datos, escribe a licenciasotxola@gmail.com. Si crees que no se tratan bien, puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).</p></div><h3>La Federación Navarra de Espeleología</h3><p>Lo que sigue es el texto de su impreso.</p></div></details><div class="dos"><button type="button" id="todo">Aceptar todo</button><button type="button" id="necesario">Aceptar solo lo necesario</button></div><p class="nota">Marcan las casillas de abajo. Puedes cambiarlas una a una.</p><div id="casillas"></div></div></section>
-<section><div class="dentro"><h2>Tu firma</h2><p>Se pone en los sitios del impreso que la piden.</p><div id="firmas"></div>
+ <details id="leer"><summary>Leer la información de protección de datos de la Federación</summary><div class="texto" id="anexo" tabindex="0"></div></details><div class="dos"><button type="button" id="todo">Aceptar todo</button><button type="button" id="necesario">Aceptar solo lo necesario</button></div><p class="nota">Marcan las casillas de abajo. Puedes cambiarlas una a una.</p><div id="casillas"></div></div></section>
+<section><div class="dentro"><h2>Tu firma</h2><p>Antes de firmar, lee la hoja del club. Va al final del PDF, detrás del impreso de la Federación.</p>
+ <div id="club"><div lang="es"><h3>Información sobre protección de datos</h3>
+ <p>El Grupo de Espeleología Otxola (NIF G31355605) tratará los datos de la persona firmante para tramitar la licencia federativa con la Federación Navarra de Espeleología, gestionar las cuotas y enviarle las comunicaciones propias del club.</p>
+ <p>Los datos se conservarán mientras sean necesarios para gestionar la relación con el club, tenga o no licencia en vigor. El impreso de licencia firmado se conservará durante la vigencia de la licencia.</p>
+ <p>Podrá solicitar el acceso, la rectificación o la supresión de sus datos, y ejercer sus demás derechos, en licenciasotxola@gmail.com, y reclamar ante la Agencia Española de Protección de Datos.</p>
+ <p>La persona firmante declara haber sido informada.</p></div>
+ <div lang="eu"><h3>Datuen babesari buruzko informazioa</h3>
+ <p>Otxola Espeleologia Taldeak (IFZ G31355605) sinatzailearen datuak tratatuko ditu federazio-lizentzia Nafarroako Espeleologia Federazioarekin izapidetzeko, kuotak kudeatzeko eta sinatzaileari klubaren beraren jakinarazpenak bidaltzeko.</p>
+ <p>Datuak klubarekiko harremana kudeatzeko beharrezkoak diren bitartean gordeko dira, sinatzaileak lizentzia indarrean izan ala ez. Sinatutako lizentzia-inprimakia lizentzia indarrean dagoen bitartean gordeko da.</p>
+ <p>Sinatzaileak bere datuak eskuratzea, zuzentzea edo ezabatzea eska dezake, eta gainerako eskubideak balia ditzake, licenciasotxola@gmail.com helbidera idatziz; erreklamazioa ere aurkez dezake Datuak Babesteko Espainiako Agentzian.</p>
+ <p>Sinatzaileak adierazten du informazio hau jaso duela.</p></div></div>
+ <p id="vale">Tu firma vale para el impreso de la Federación y la hoja del club.</p><div id="firmas"></div>
  <button type="button" class="pri" id="ver">Ver el impreso</button><span class="error" id="falta" role="alert"></span>
  <p class="nota">Nada de lo que escribes sale de tu móvil hasta que mandas el PDF. Puedes comprobarlo: ponlo en modo avión y rellénalo, que funciona igual.</p></div></section>
 </form>
-<section id="listo" hidden><div class="dentro"><h2 tabindex="-1" id="t-listo">Así queda tu impreso</h2><p>Mira que esté bien antes de mandarlo. Es para quien lleva la tesorería de GE Otxola, que lo guarda en el archivo privado del club mientras la licencia esté en vigor. La última hoja es del club y dice para qué usa tus datos.</p>
+<section id="listo" hidden><div class="dentro"><h2 tabindex="-1" id="t-listo">Así queda tu impreso</h2><p>Mira que esté bien antes de mandarlo. Es para quien lleva la tesorería de GE Otxola, que lo guarda en el archivo privado del club mientras la licencia esté en vigor. La última hoja es la del club, con la misma firma.</p>
  <div class="hojas" id="hojas" tabindex="0" aria-label="Las hojas del impreso"></div>
  <div class="pasar"><button type="button" class="menor" id="ant">Hoja anterior</button><button type="button" class="menor" id="sig">Hoja siguiente</button></div>
  <div id="a-donde"><p>Mándalo a <b id="correo">licenciasotxola@gmail.com</b> y pon en el mismo correo el recibo de la transferencia. De asunto, «Licencia 2027 <span id="de-quien"></span>».</p><button type="button" class="menor" id="copiar">Copiar la dirección</button><p>Si te es más fácil, mándaselo por WhatsApp a quien te pasó el enlace.</p></div>

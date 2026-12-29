@@ -56,14 +56,42 @@ let cuando = null, archivo = null; // archivo: el PDF ya hecho
 const FOTOS = HOJAS.map(h => Object.assign(new Image(), {src: h.foto})); // desde el principio, para no pedir nada después
 const cosas = () => colocar({...valores, menor: menor(), cuando}); // [{hoja, x, y, texto, cuerpo, max} o {hoja, x, y, cruz} o {hoja, x, y, ancho, alto, firma: 'suya' o 'rep'}]
 const LETRA = 'Helvetica, Arial, sans-serif', AZUL = '#10246b';
-// La hoja del club, al final y aparte del impreso: el mismo texto que enseña la página, para que quede por escrito con cada uno. mide(texto, cuerpo, negrita) da el ancho
-const A4 = {ancho: 595.32, alto: 841.92}, ANCHO_LOGO = 200, logo = document.querySelector('header img');
+// La hoja del club, al final y aparte del impreso, con la misma firma y el aspecto de los informes del club. El texto es el que enseña la página antes de firmar, en los dos idiomas. mide(texto, cuerpo, negrita) da el ancho
+// Devuelve [{texto, x, y, cuerpo, negrita, color}, {raya: [x1, y1, x2, y2], grosor, color}, {fondo: [x, y, ancho, alto], color} y {x, y, ancho, alto, firma: 'suya' o 'rep'}]
+const A4 = {ancho: 595.32, alto: 841.92}, EN_HOJA = {ancho: 116, alto: 116 * LOGO.alto / LOGO.ancho, x: A4.ancho - 40 - 116, y: 44}, logo = document.querySelector('header img'), TINTA = '#14211f', GRIS = '#52615c', VERDE = '#12332e', CLARO = '#eef2f0', LINEA = '#9aaaa4';
+// El lugar y la fecha escritos en euskera: Iruñea, 2026ko abenduaren 29a (regla 37 de Euskaltzaindia). 11 y 31 (hamaika) ya acaban en a. «ko» vale para 2026 y 2027: revisarlo cada temporada, como las medidas
+const HILAK = ['urtarrila', 'otsaila', 'martxoa', 'apirila', 'maiatza', 'ekaina', 'uztaila', 'abuztua', 'iraila', 'urria', 'azaroa', 'abendua'];
+const HERRIAK = {pamplona: 'Iruñea', iruna: 'Iruñea', 'pamplona/iruna': 'Iruñea', baranain: 'Barañain', burlada: 'Burlata', villava: 'Atarrabia', huarte: 'Uharte', ansoain: 'Antsoain', 'zizur mayor': 'Zizur Nagusia', noain: 'Noain', estella: 'Lizarra', tudela: 'Tutera'}; // los demás, como los escriba cada cual
+function fechaEu(pueblo, dia) { const d = dia.getDate(), clave = pueblo.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return `${HERRIAK[clave] ?? pueblo.trim()}, ${dia.getFullYear()}ko ${HILAK[dia.getMonth()]}ren ${d}${d === 11 || d === 31 ? '' : 'a'}`; }
+// Para justificar sin huecos: las palabras largas se pueden partir por sílabas (dos letras o más antes del guion y tres o más después; nunca un correo ni un número). Devuelve [{t, pega: va pegado al anterior, guion: si se parte aquí lleva guion}]
+const silabas = s => s.length < 7 || /[\d@()]/.test(s) ? [s] : s.replace(/([aeiouáéíóúü])([b-df-hj-np-tv-zñ]*?)(tx|ts|tz|dd|tt|rr|ll|ch|[pbkgfct][rl]|dr|qu|gu(?=[eéií])|[b-df-hj-np-tv-zñ])(?=[aeiouáéíóúü])/giu, '$1$2|$3').split('|');
+function trozos(texto) {
+  const l = []; for (const palabra of texto.split(' ')) palabra.match(/[^-]+-?|-/g).forEach((parte, n) => { const s = silabas(parte), ok = []; let va = ''; s.forEach((x, k) => { va += x; const resto = s.slice(k + 1).join('').replace(/[^\p{L}]/gu, ''); if (!resto || (va.length > 1 && resto.length > 2)) { ok.push(va); va = ''; } }); if (va) ok[ok.length - 1] += va; ok.forEach((x, k) => l.push({t: x, pega: n + k > 0, guion: k > 0})); }); return l;
+}
+// Las líneas de un párrafo, justificadas: de todas las maneras de partirlo, la de huecos más parejos. Devuelve [{palabras, hueco}]; la última, sin hueco: no se justifica
+function justificar(texto, ancho, medir) {
+  const p = trozos(texto), n = p.length, w = p.map(x => medir(x.t)), esp = medir(' '), guion = medir('-'), coste = [0, ...Array(n).fill(Infinity)], de = [];
+  for (let j = 1; j <= n; j++) { const corta = j < n && p[j].guion, raya = corta || p[j - 1].t.endsWith('-'); for (let i = j - 1, a = corta ? guion : 0, h = 0; i >= 0; i--) { a += w[i]; if (i < j - 1 && !p[i + 1].pega) h++; if (a + h * esp > ancho && i < j - 1) break; const hueco = h ? (ancho - a) / h : 60, sola = i > 0 && p[i].pega, x = coste[i] + (j === n ? (a + h * esp < ancho / 5 ? 40 : 0) + (sola && !h ? 400 : 0) : (hueco - esp) ** 2 * Math.max(h, 1) + (corta ? 40 : 0) + (raya && sola ? 150 : 0)); if (x < coste[j]) { coste[j] = x; de[j] = {i, hueco: j < n && hueco, corta}; } } }
+  const l = []; for (let j = n; j; j = de[j].i) { const palabras = []; for (const x of p.slice(de[j].i, j)) if (x.pega && palabras.length) palabras[palabras.length - 1] += x.t; else palabras.push(x.t); if (de[j].corta) palabras[palabras.length - 1] += '-'; l.unshift({palabras, hueco: de[j].hueco}); } return l;
+}
 function hojaClub(mide) {
-  const l = [], x = 64, max = A4.ancho - 2 * x; let y = 64 + LOGO.alto * ANCHO_LOGO / LOGO.ancho + 40;
-  const pon = (texto, cuerpo, tras, negrita = false) => { let fila = ''; const saca = () => { l.push({texto: fila, x, y, cuerpo, negrita, max}); y += cuerpo * 1.45; }; for (const p of texto.replace(/\s+/g, ' ').trim().split(' ')) { const mas = fila ? fila + ' ' + p : p; if (fila && mide(mas, cuerpo, negrita) > max) { saca(); fila = p; } else fila = mas; } saca(); y += tras; };
-  pon('GE Otxola: para qué usa el club tus datos', 17, 8, true); pon('Esta hoja es del club y no forma parte del impreso de la Federación. Es la información que da la página donde se ha rellenado.', 10.5, 16);
-  for (const p of $('club').children) pon(p.textContent, 11.5, 9);
-  y += 14; pon('Persona informada: ' + valores.nombre, 11.5, 2); if (menor()) pon('Representante: ' + valores.rep_nombre, 11.5, 2); pon(`Fecha: ${cuando.getDate()} de ${MESES[cuando.getMonth()]} de ${cuando.getFullYear()}`, 11.5, 0); return l;
+  const l = [], x = 40, der = A4.ancho - x, col = (der - x - 28) / 2, x2 = der - col; let y;
+  const pon = (texto, x, y, cuerpo, {negrita = false, color = TINTA, cabe = der - x} = {}) => { const w = mide(texto, cuerpo, negrita), k = Math.min(1, cabe / w); l.push({texto, x, y, cuerpo: cuerpo * k, negrita, color}); return w * k; }, raya = (x1, y1, x2, y2, grosor = .6, color = LINEA) => l.push({raya: [x1, y1, x2, y2], grosor, color}), marco = (x, y, w, h) => { raya(x, y, x + w, y); raya(x, y + h, x + w, y + h); raya(x, y, x, y + h); raya(x + w, y, x + w, y + h); };
+  const correo = $('correo').textContent, dos = (eu, es, x, y, cabe) => { pon(eu, x, y, 9.5, {negrita: true, cabe}); pon(es, x, y + 11.5, 9, {color: GRIS, cabe}); };
+  // La cabecera, como la de los informes: el club y el título a la izquierda y el logo a la derecha
+  const cabe = EN_HOJA.x - x - 20; pon('GE OTXOLA ET', x, 54, 10, {negrita: true, color: VERDE}); pon('2027 denboraldiko lizentzia: klubaren orria', x, 71, 14, {negrita: true, cabe}); pon('Licencia temporada 2027: hoja del club', x, 86, 12, {color: GRIS, cabe}); pon('IFZ / NIF: G31355605 · ' + correo, x, 100, 8.5, {color: GRIS, cabe}); raya(x, 113, der, 113, 2, VERDE);
+  // El texto, en dos columnas justificadas: euskera a la izquierda y castellano a la derecha, como en los papeles del club. Lo que sobre de página se reparte en aire, para que no quede un hueco abajo
+  const T = 11.5, C = 10.5, PIE = 70, textos = ['eu', 'es'].map(i => [...$('club').querySelector(`[lang=${i}]`).children].map(e => ({h: e.tagName === 'H3', filas: e.tagName === 'H3' ? [{palabras: [e.textContent.trim()]}] : justificar(e.textContent.replace(/\s+/g, ' ').trim(), col, s => mide(s, C, false))})));
+  const firmas = menor() ? 74 : 0, alto = inter => Math.max(...textos.map(t => t.reduce((s, e) => s + e.filas.length * (e.h ? T * 1.45 : C * inter) + (e.h ? 6 : C), 0))) - C; let inter = 1.75; const base = () => 136 + 38 + 34 + alto(inter) + 26 + firmas + 104; while (inter > 1.4 && base() > A4.alto - PIE) inter -= .05; const aire = Math.max(0, A4.alto - PIE - base()), parrafo = C + aire * .06, ALTO_F = 104 + aire * .26;
+  // De quién es la hoja. Ni el DNI ni el tipo de licencia hacen falta aquí: ya van en el impreso
+  y = 136; const f = 38, a = 122; l.push({fondo: [x, y, a, f], color: CLARO}); marco(x, y, der - x, f); raya(x + a, y, x + a, y + f); dos('Izen-abizenak', 'Nombre y apellidos', x + 10, y + 16.5, a - 18); pon(valores.nombre, x + a + 12, y + 23.5, 12.5, {color: AZUL, cabe: der - x - a - 24}); y += f + 34 + aire * .2;
+  const arriba = y; textos.forEach((t, n) => { let v = arriba; const x0 = n ? x2 : x; for (const {h, filas} of t) { for (const {palabras, hueco} of filas) { if (h || !hueco) pon(palabras.join(' '), x0, v, h ? T : C, {negrita: h, color: h ? VERDE : TINTA, cabe: col}); else { let u = x0; for (const w of palabras) u += pon(w, u, v, C, {cabe: col}) + hueco; } v += h ? T * 1.45 : C * inter; } v += h ? 6 : parrafo; } });
+  y = arriba + alto(inter) + (Math.max(...textos.map(t => t.length)) - 2) * (parrafo - C); raya(x + col + 14, arriba - 9, x + col + 14, y - C); y += 26 + aire * .36;
+  // Quién firma, el lugar y la fecha, cada idioma a su manera, y la firma en su recuadro. Con menos de 18 años, dos recuadros, cada uno con su nombre
+  const [d, m, an] = [cuando.getDate(), cuando.getMonth(), cuando.getFullYear()];
+  const lugar = y => { dos('Lekua eta data', 'Lugar y fecha', x, y, col); pon(fechaEu(valores.poblacion, cuando), x, y + 28, 11, {color: AZUL, cabe: col}); pon(`En ${valores.poblacion}, a ${d} de ${MESES[m]} de ${an}`, x, y + 43, 11, {color: AZUL, cabe: col}); };
+  const recuadro = (eu, es, quien, x, y, firma) => { marco(x, y, col, ALTO_F); dos(eu, es, x + 9, y + 14, col - 18); const bajo = quien ? 24 : 12; l.push({x: x + 20, y: y + 32 + Math.max(0, ALTO_F - 32 - bajo - 58) / 2, ancho: col - 40, alto: Math.min(58, ALTO_F - 32 - bajo), firma}); if (quien) pon(quien, x + 9, y + ALTO_F - 9, 9.5, {color: AZUL, cabe: col - 18}); };
+  if (menor()) { lugar(y + 8); y += 74; recuadro('Eskatzailearen sinadura', 'Firma de la persona solicitante', valores.nombre, x, y, 'suya'); recuadro('Legezko ordezkariaren sinadura', 'Firma del representante legal', valores.rep_nombre, x2, y, 'rep'); } else { dos('Izen-abizenak', 'Nombre y apellidos', x, y + 8, col); pon(valores.nombre, x, y + 36, 11, {color: AZUL, cabe: col}); lugar(y + ALTO_F - 43); recuadro('Sinadura', 'Firma', '', x2, y, 'suya'); } return l;
 }
 async function enPantalla() {
   $('hojas').replaceChildren(...await Promise.all(HOJAS.map(async (h, i) => {
@@ -72,17 +100,25 @@ async function enPantalla() {
     l.setAttribute('role', 'img'); l.setAttribute('aria-label', `Hoja ${i + 1} del impreso, rellena`); return hacer('figure', {}, l, hacer('figcaption', {textContent: `Hoja ${i + 1} de ${HOJAS.length}`}));
   })));
   const k = FOTOS[0].naturalWidth / A4.ancho, l = hacer('canvas', {width: FOTOS[0].naturalWidth, height: Math.round(A4.alto * k)}), x = l.getContext('2d'), tipo = (cuerpo, negrita) => { x.font = `${negrita ? 'bold ' : ''}${cuerpo}px ${LETRA}`; };
-  x.fillStyle = '#fff'; x.fillRect(0, 0, l.width, l.height); x.scale(k, k); if (logo.naturalWidth) x.drawImage(logo, 64, 64, ANCHO_LOGO, ANCHO_LOGO * LOGO.alto / LOGO.ancho); x.fillStyle = '#14211f'; for (const c of hojaClub((t, cuerpo, negrita) => { tipo(cuerpo, negrita); return x.measureText(t).width; })) { tipo(c.cuerpo, c.negrita); x.fillText(c.texto, c.x, c.y, c.max); }
-  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'Hoja del club: para qué usa GE Otxola tus datos, con tu nombre y la fecha'); $('hojas').append(hacer('figure', {}, l, hacer('figcaption', {textContent: 'Hoja del club, aparte del impreso'})));
+  x.fillStyle = '#fff'; x.fillRect(0, 0, l.width, l.height); x.scale(k, k); if (logo.naturalWidth) x.drawImage(logo, EN_HOJA.x, EN_HOJA.y, EN_HOJA.ancho, EN_HOJA.alto);
+  for (const c of hojaClub((t, cuerpo, negrita) => { tipo(cuerpo, negrita); return x.measureText(t).width; })) {
+    if (c.firma) { const e = encajar(trazos[c.firma], c); trazar(x, e.l, e.x, e.y, e.k, 1.1); } else if (c.fondo) { x.fillStyle = c.color; x.fillRect(...c.fondo); } else if (c.raya) { x.strokeStyle = c.color; x.lineWidth = c.grosor; x.lineCap = 'butt'; x.beginPath(); x.moveTo(c.raya[0], c.raya[1]); x.lineTo(c.raya[2], c.raya[3]); x.stroke(); } else { tipo(c.cuerpo, c.negrita); x.fillStyle = c.color; x.fillText(c.texto, c.x, c.y); }
+  }
+  l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'Hoja del club: para qué usa GE Otxola los datos, con tu nombre, la fecha y la misma firma'); $('hojas').append(hacer('figure', {}, l, hacer('figcaption', {textContent: 'Hoja del club, aparte del impreso'})));
 }
 async function pdf() {
   const {PDFDocument, StandardFonts, rgb, LineCapStyle} = PDFLib, doc = await IMPRESO.abrir(PDFDocument), letra = await doc.embedFont(StandardFonts.Helvetica), azul = rgb(16 / 255, 36 / 255, 107 / 255), hojas = doc.getPages(), escribible = t => [...t].filter(x => { try { letra.encodeText(x); return true; } catch { return false; } }).join('');
+  const firmarEn = (p, c) => { const e = encajar(trazos[c.firma], c); for (const [ini, ...resto] of curvas(e.l, e.x, e.y, e.k)) p.drawSvgPath(`M ${ini.join(' ')} ` + resto.map(([q, f]) => `Q ${q.join(' ')} ${f.join(' ')}`).join(' '), {x: 0, y: p.getHeight(), borderColor: azul, borderWidth: 1.1, borderLineCap: LineCapStyle.Round}); };
   for (const c of cosas()) { const p = hojas[c.hoja], H = p.getHeight(), raya = (x1, y1, x2, y2, g) => p.drawLine({start: {x: x1, y: H - y1}, end: {x: x2, y: H - y2}, thickness: g, color: azul, lineCap: LineCapStyle.Round});
-    if (c.firma) { const e = encajar(trazos[c.firma], c); for (const [ini, ...resto] of curvas(e.l, e.x, e.y, e.k)) p.drawSvgPath(`M ${ini.join(' ')} ` + resto.map(([q, f]) => `Q ${q.join(' ')} ${f.join(' ')}`).join(' '), {x: 0, y: H, borderColor: azul, borderWidth: 1.1, borderLineCap: LineCapStyle.Round}); }
+    if (c.firma) firmarEn(p, c);
     else if (c.cruz) { const d = c.cruz / 2; raya(c.x - d, c.y - d, c.x + d, c.y + d, 1.4); raya(c.x + d, c.y - d, c.x - d, c.y + d, 1.4); }
     else { const t = escribible(c.texto), w = letra.widthOfTextAtSize(t, c.cuerpo); p.drawText(t, {x: c.x, y: H - c.y, size: c.max && w > c.max ? c.cuerpo * c.max / w : c.cuerpo, font: letra, color: azul}); } }
-  const gorda = await doc.embedFont(StandardFonts.HelveticaBold), del = n => n ? gorda : letra, p = doc.addPage([A4.ancho, A4.alto]), alto = ANCHO_LOGO * LOGO.alto / LOGO.ancho; p.drawImage(await doc.embedJpg(LOGO.jpg), {x: 64, y: A4.alto - 64 - alto, width: ANCHO_LOGO, height: alto});
-  for (const c of hojaClub((t, cuerpo, negrita) => del(negrita).widthOfTextAtSize(escribible(t), cuerpo))) { const t = escribible(c.texto), w = del(c.negrita).widthOfTextAtSize(t, c.cuerpo); p.drawText(t, {x: c.x, y: A4.alto - c.y, size: w > c.max ? c.cuerpo * c.max / w : c.cuerpo, font: del(c.negrita), color: rgb(.08, .13, .12)}); }
+  const gorda = await doc.embedFont(StandardFonts.HelveticaBold), del = n => n ? gorda : letra, p = doc.addPage([A4.ancho, A4.alto]); p.drawImage(await doc.embedJpg(LOGO.jpg), {x: EN_HOJA.x, y: A4.alto - EN_HOJA.y - EN_HOJA.alto, width: EN_HOJA.ancho, height: EN_HOJA.alto});
+  const tono = h => rgb(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
+  const mide = (t, cuerpo, negrita) => [...escribible(t)].reduce((s, x) => s + del(negrita).widthOfTextAtSize(x, cuerpo), 0); // letra a letra: lo que ocupa de verdad, porque drawText no junta las parejas de letras y widthOfTextAtSize del texto entero sí
+  for (const c of hojaClub(mide)) {
+    if (c.firma) firmarEn(p, c); else if (c.fondo) { const [x, y, width, height] = c.fondo; p.drawRectangle({x, y: A4.alto - y - height, width, height, color: tono(c.color)}); } else if (c.raya) p.drawLine({start: {x: c.raya[0], y: A4.alto - c.raya[1]}, end: {x: c.raya[2], y: A4.alto - c.raya[3]}, thickness: c.grosor, color: tono(c.color)}); else p.drawText(escribible(c.texto), {x: c.x, y: A4.alto - c.y, size: c.cuerpo, font: del(c.negrita), color: tono(c.color)});
+  }
   doc.setTitle('Licencia 2027 · ' + valores.nombre); return doc.save();
 }
 window.hacerPdf = pdf; // para probarla
